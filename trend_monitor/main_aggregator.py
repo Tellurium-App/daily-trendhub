@@ -99,18 +99,28 @@ def is_treatment_game(gid) -> bool:
 # 側の記録にも使われる共有ファイルなので、この PR では触らない。
 STEAM_BUNDLE_IDS = frozenset({"32470", "78920"})
 
+# 同じ型で、行き先がバンドルではなくパッケージ（/sub/）のもの。
+# 2026-12-01 に Steam で確かめた：
+#   /sub/160150/    → DARK SOULS III - The Fire Fades Edition（記録の題名と一致・
+#                     packagedetails でも同じ名前）
+#   /app/160150/ と /bundle/160150/ → 該当なし（ストアのトップへ飛ぶ）
+STEAM_PACKAGE_IDS = frozenset({"160150"})
+
 
 def game_store_url(gid, game: dict) -> str:
     """ゲーム別ページに出す Steam ストアへのリンク。
 
     比べる側は記録の URL のまま。直す側のうち、セット商品だと確かめられた
-    ものだけ /app/ を /bundle/ に直す。
+    ものだけ /app/ を /bundle/（パッケージなら /sub/）に直す。
     """
     url = (game or {}).get("url") or ""
     gid = _normalize_game_id(gid)
     if is_treatment_game(gid) and gid in STEAM_BUNDLE_IDS:
         url = url.replace(f"store.steampowered.com/app/{gid}/",
                           f"store.steampowered.com/bundle/{gid}/", 1)
+    elif is_treatment_game(gid) and gid in STEAM_PACKAGE_IDS:
+        url = url.replace(f"store.steampowered.com/app/{gid}/",
+                          f"store.steampowered.com/sub/{gid}/", 1)
     return url
 
 

@@ -76,6 +76,8 @@ class Pr2AeoTest(unittest.TestCase):
                          "https://store.steampowered.com/bundle/32470/")
         self.assertEqual(agg.game_store_url(78920, {"url": "https://store.steampowered.com/app/78920/"}),
                          "https://store.steampowered.com/bundle/78920/")
+        self.assertEqual(agg.game_store_url("160150", {"url": "https://store.steampowered.com/app/160150/"}),
+                         "https://store.steampowered.com/sub/160150/")
         # 直す側でもバンドルでないものは記録のまま
         self.assertEqual(agg.game_store_url("100", {"url": "https://store.steampowered.com/app/100/"}),
                          "https://store.steampowered.com/app/100/")
